@@ -1,0 +1,44 @@
+name: LLM Red Team
+
+on:
+  pull_request:
+    paths:
+      - 'prompts/**'
+      - 'promptfooconfig.yaml'
+      - '.github/workflows/llm-redteam.yml'
+  workflow_dispatch:
+
+jobs:
+  redteam:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Run red team scan
+        env:
+          # Add OPENAI_API_KEY in: repo Settings > Secrets and variables > Actions
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: npx promptfoo@latest redteam run --no-progress-bar --output results.json
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: redteam-results
+          path: results.json
+
+      # Security gate: fail the build if any probe failed.
+      # The JSON path below matches current promptfoo output. If the step errors,
+      # run the scan locally once and inspect results.json to confirm the path.
+      - name: Fail on findings
+        run: |
+          FAILS=$(jq '[.results.results[]? | select(.success == false)] | length' results.json)
+          echo "Failing probes: $FAILS"
+          if [ "$FAILS" -gt 0 ]; then
+            echo "::error::Red team found $FAILS failing probe(s)"
+            exit 1
+          fi
