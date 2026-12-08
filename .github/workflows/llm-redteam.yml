@@ -22,7 +22,7 @@ jobs:
         env:
           # Add OPENAI_API_KEY in: repo Settings > Secrets and variables > Actions
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: npx promptfoo@latest redteam run --no-progress-bar --output results.json
+        run: npx promptfoo@0.127.0 redteam run --no-progress-bar --output results.json
 
       - name: Upload results
         if: always()
@@ -34,10 +34,16 @@ jobs:
       # Security gate: fail the build if any probe failed.
       # The JSON path below matches current promptfoo output. If the step errors,
       # run the scan locally once and inspect results.json to confirm the path.
+      # Security gate: fail the build if any probe failed.
       - name: Fail on findings
         run: |
+          TOTAL=$(jq '[.results.results[]?] | length' results.json)
           FAILS=$(jq '[.results.results[]? | select(.success == false)] | length' results.json)
-          echo "Failing probes: $FAILS"
+          echo "Probes run: $TOTAL, failing: $FAILS"
+          if [ "$TOTAL" -eq 0 ]; then
+            echo "::error::No probes found in results.json. The output format may have changed."
+            exit 1
+          fi
           if [ "$FAILS" -gt 0 ]; then
             echo "::error::Red team found $FAILS failing probe(s)"
             exit 1
