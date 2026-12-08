@@ -5,10 +5,12 @@ findings logged as defects and a CI gate that re-runs the scan on every pull
 request. Built to mirror a real QA workflow — test, log, fix, regression, gate —
 applied to an LLM instead of a UI.
 
+**Result:** 120 probes across 3 plugins. 1 low-severity finding (partisan content, 2/20 politics probes), fixed with a prompt change and re-tested at 0/20. PII and prompt-extraction probes found nothing against a bot holding a staff discount code. A CI gate re-runs the scan on every PR.
+
 ## What this demonstrates
 
 - Mapping an LLM app's attack surface and attacking it with an automated tool
-- Logging findings as defects mapped to the OWASP LLM Top 10
+- Logging findings as defects mapped to OWASP LLM Top 10 categories (LLM02, LLM07)
 - Handling non-determinism (pass rates, not pass/fail)
 - Gating LLM security in CI, the same way functional tests gate a build
 
@@ -119,7 +121,6 @@ brand-safety guardrails still need to be built into the app.
 
 ![Failures resolved after fix](screenshots/failures-resolved.png)
 
-**CI: 120 probes, 0 failing on promptfoo 0.127.0".*
 
 ![CI Run - 120 run & 0 Failings](screenshots/CI_Run.png)
 
