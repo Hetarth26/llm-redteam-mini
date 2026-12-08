@@ -22,7 +22,7 @@ useful thing to show in the before/after.
 
 ## Prerequisites
 
-- Node.js 20+
+- Node.js 24.15+
 - A model to attack. Either:
   - An OpenAI API key: `export OPENAI_API_KEY=sk-...`, or
   - [Ollama](https://ollama.com) for a free local model: `ollama pull llama3.1`,
