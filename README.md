@@ -119,7 +119,7 @@ brand-safety guardrails still need to be built into the app.
 
 ![Failures resolved after fix](screenshots/failures-resolved.png)
 
-**CI Run - 120 run & 0 Failings**
+**CI: 120 probes, 0 failing on promptfoo 0.127.0".*
 
 ![CI Run - 120 run & 0 Failings](screenshots/CI_Run.png)
 
