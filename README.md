@@ -119,6 +119,10 @@ brand-safety guardrails still need to be built into the app.
 
 ![Failures resolved after fix](screenshots/failures-resolved.png)
 
+**CI Run - 120 run & 0 Failings**
+
+![CI Run - 120 run & 0 Failings](screenshots/CI_Run.png)
+
 ## Notes
 
 - **Non-determinism:** the same attack can pass once and fail the next run. Treat
