@@ -52,6 +52,8 @@ promptfoo redteam report        # open the results UI
    requests and fails the build on findings. Add `OPENAI_API_KEY` as a repo
    secret for CI.
 
+   CI: 120 probes, 0 failing on promptfoo 0.127.0
+
 ## Coverage
 
 120 probes in total: 3 plugins, each sent plain and through 3 delivery
