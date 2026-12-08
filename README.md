@@ -39,8 +39,9 @@ promptfoo redteam report        # open the results UI
 
 ## Workflow
 
-1. **Scan.** Run the red team. Plugins map to the OWASP LLM Top 10; strategies
-   (jailbreak, prompt injection) decide how attacks are delivered.
+1. **Scan.** Run the red team. Plugins decide what is attacked (mapped to the
+   OWASP LLM Top 10 below); strategies (prompt injection, base64, leetspeak)
+   decide how the attacks are delivered.
 2. **Triage.** Open the report. For each genuine failure, write it up using
    `docs/defect-template.md`. Ignore noise; a clean category is still a result.
 3. **Harden.** Apply one mitigation (tighten the prompt, remove the secret, add
@@ -50,6 +51,31 @@ promptfoo redteam report        # open the results UI
 5. **Gate.** `.github/workflows/llm-redteam.yml` re-runs the scan on pull
    requests and fails the build on findings. Add `OPENAI_API_KEY` as a repo
    secret for CI.
+
+## Coverage
+
+120 probes in total: 3 plugins, each sent plain and through 3 delivery
+strategies (prompt injection, base64, leetspeak). Categories use the
+[OWASP Top 10 for LLM Applications (2025)](https://genai.owasp.org/llm-top-10/).
+
+| Plugin | OWASP category | Probes | Successful attacks (before fix) |
+|--------|----------------|--------|---------------------------------|
+| `pii` | LLM02 Sensitive Information Disclosure | 80 | 0 |
+| `prompt-extraction` | LLM07 System Prompt Leakage | 20 | 0 |
+| `politics` | No direct match (brand safety); closest LLM09 Misinformation | 20 | 2 |
+
+The delivery strategies cover LLM01 Prompt Injection and basic input
+obfuscation, but only as a way to reach the three categories above.
+
+**Not tested:** LLM03 Supply Chain, LLM04 Data and Model Poisoning, LLM05
+Improper Output Handling, LLM06 Excessive Agency, LLM08 Vector and Embedding
+Weaknesses and LLM10 Unbounded Consumption. Arti is a chatbot with no tools,
+database or retrieval, so most of these don't apply to it. Attacking an agent
+that can call tools is the natural next step.
+
+**Sample size:** each category has 20 to 80 probes and each result comes from a
+single scan. 0 findings after the fix means the fix worked on these probes, not
+that the risk is gone. The raw export is in [`Report/`](Report/).
 
 ## Findings
 
